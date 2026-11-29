@@ -28,7 +28,7 @@
     "ajv-formats": "^3.0.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
     "happy-dom": "^21.0.4",
     "sharp": "^0.35.5",
