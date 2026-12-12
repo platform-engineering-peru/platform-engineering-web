@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "e6d36b62-ad3a-4700-be9c-0c119d7ddb65",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-stickers-pins-keychain",
+  "title": {
+    "es-pe": "Pack PEP · UKUKU — Stickers CLI, pin y llavero 3D",
+    "en": "PEP · UKUKU pack — CLI stickers, enamel pin & 3D keychain"
+  },
+  "description": {
+    "es-pe": "Sticker terminal $ pep deploy --ukuku, pin esmaltado y llavero con cinta tejida.",
+    "en": "Terminal sticker $ pep deploy --ukuku, enamel pin and woven-strap 3D keychain."
+  },
+  "displayOrder": 630,
+  "path": "brand/applications/pep-stickers-pins-keychain.png",
+  "originalPath": "brand/applications/pep-stickers-pins-keychain.png",
+  "previewPath": "brand/applications/pep-stickers-pins-keychain.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}

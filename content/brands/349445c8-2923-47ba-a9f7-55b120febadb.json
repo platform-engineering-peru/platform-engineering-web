@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "349445c8-2923-47ba-a9f7-55b120febadb",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-polos-creativos",
+  "title": {
+    "es-pe": "Polos creativos Ukuku — Pocket Peek y espalda",
+    "en": "Creative Ukuku tees — Pocket Peek & Guardian backprint"
+  },
+  "description": {
+    "es-pe": "Ukuku asomándose desde el bolsillo PEP y gran formato trasero.",
+    "en": "Ukuku peeking out of the PEP chest pocket and oversized Guardian of Production backprint."
+  },
+  "displayOrder": 621,
+  "path": "brand/applications/pep-polos-creativos.png",
+  "originalPath": "brand/applications/pep-polos-creativos.png",
+  "previewPath": "brand/applications/pep-polos-creativos.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}

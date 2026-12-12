@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "8211883c-47c4-48ac-856f-b88256034416",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-wordmarks-dark",
+  "title": {
+    "es-pe": "Sistema de wordmarks P≡P (Modo Obsidian Dark CAD)",
+    "en": "P≡P wordmark system (Obsidian Dark CAD mode)"
+  },
+  "description": {
+    "es-pe": "Seis propuestas tipográficas en estética Architectural CAD sobre fondo oscuro.",
+    "en": "Six typographic proposals in Architectural CAD style on dark surface."
+  },
+  "displayOrder": 627,
+  "path": "brand/applications/pep-wordmarks-dark.png",
+  "originalPath": "brand/applications/pep-wordmarks-dark.png",
+  "previewPath": "brand/applications/pep-wordmarks-dark.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}

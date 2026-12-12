@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "741d7e95-0f1e-4a85-8e61-89f2b0b45b6c",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-blueprint-pique-hueso",
+  "title": {
+    "es-pe": "Polo Piqué negro y polo Blueprint asimétrico hueso",
+    "en": "Black Piqué polo & Bone-White asymmetric Blueprint tee"
+  },
+  "description": {
+    "es-pe": "Polo camisero con cuello bicolor y polo hueso con Ukuku Blueprint asimétrico.",
+    "en": "Two-tone collar piqué polo and bone-white asymmetric Ukuku Blueprint tee."
+  },
+  "displayOrder": 626,
+  "path": "brand/applications/pep-blueprint-pique-hueso.png",
+  "originalPath": "brand/applications/pep-blueprint-pique-hueso.png",
+  "previewPath": "brand/applications/pep-blueprint-pique-hueso.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}

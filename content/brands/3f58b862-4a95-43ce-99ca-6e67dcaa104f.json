@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "3f58b862-4a95-43ce-99ca-6e67dcaa104f",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-bomber-socks",
+  "title": {
+    "es-pe": "Casaca Bomber Varsity PEP y pack de medias jacquard",
+    "en": "PEP Varsity Bomber jacket & jacquard crew socks pack"
+  },
+  "description": {
+    "es-pe": "Casaca con puños bicolor y pack dúo de medias PEP & Ukuku.",
+    "en": "Bomber jacket with two-tone trim and duo pack of PEP & Ukuku socks."
+  },
+  "displayOrder": 623,
+  "path": "brand/applications/pep-bomber-socks.png",
+  "originalPath": "brand/applications/pep-bomber-socks.png",
+  "previewPath": "brand/applications/pep-bomber-socks.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}

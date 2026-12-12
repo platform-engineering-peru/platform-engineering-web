@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "c9420270-5890-4d6f-b292-b509099c6d75",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-blueprint-vol2",
+  "title": {
+    "es-pe": "Polos Blueprint Vol. 2 — Emerald CAD y espalda v3.0",
+    "en": "Blueprint Tees Vol. 2 — Emerald CAD & v3.0 backprint"
+  },
+  "description": {
+    "es-pe": "Ukuku esmeralda en cadera izquierda y póster técnico de arquitectura en espalda.",
+    "en": "Emerald Ukuku left-hip bleed and full-back system architecture spec poster."
+  },
+  "displayOrder": 629,
+  "path": "brand/applications/pep-blueprint-vol2.png",
+  "originalPath": "brand/applications/pep-blueprint-vol2.png",
+  "previewPath": "brand/applications/pep-blueprint-vol2.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "e7eaa23c-083e-4865-ba4c-4080cb16f683",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-cap-beanie",
+  "title": {
+    "es-pe": "Gorra bordada 3D PEP y Beanie tejido UKUKU · PEP",
+    "en": "3D embroidered PEP cap & UKUKU · PEP knit beanie"
+  },
+  "description": {
+    "es-pe": "Snapback estructurada de 6 paneles y gorro de invierno con parche tejido.",
+    "en": "Structured 6-panel snapback cap and ribbed winter beanie with woven patch."
+  },
+  "displayOrder": 631,
+  "path": "brand/applications/pep-cap-beanie.png",
+  "originalPath": "brand/applications/pep-cap-beanie.png",
+  "previewPath": "brand/applications/pep-cap-beanie.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "f019f060-cbb8-459d-82a1-d7e7224feb16",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-deskmat-keyboard",
+  "title": {
+    "es-pe": "Desk Mat XL (900×400 mm) y teclado mecánico custom PEP",
+    "en": "XL Desk Mat (900×400 mm) & custom PEP mechanical keyboard"
+  },
+  "description": {
+    "es-pe": "Mousepad con borde violeta cosido y keycaps custom Ukuku / PEP.",
+    "en": "Stitched violet-edge desk mat paired with custom Ukuku / PEP keycaps."
+  },
+  "displayOrder": 632,
+  "path": "brand/applications/pep-deskmat-keyboard.png",
+  "originalPath": "brand/applications/pep-deskmat-keyboard.png",
+  "previewPath": "brand/applications/pep-deskmat-keyboard.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}

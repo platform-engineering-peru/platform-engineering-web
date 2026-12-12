@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "045e1208-de61-4ba8-9487-2e22ad900b78",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-wordmarks-light",
+  "title": {
+    "es-pe": "Sistema de wordmarks P≡P (Modo Bone-White CAD)",
+    "en": "P≡P wordmark system (Bone-White CAD mode)"
+  },
+  "description": {
+    "es-pe": "Seis propuestas tipográficas en estética Architectural CAD sobre fondo claro.",
+    "en": "Six typographic proposals in Architectural CAD style on light surface."
+  },
+  "displayOrder": 620,
+  "path": "brand/applications/pep-wordmarks-light.png",
+  "originalPath": "brand/applications/pep-wordmarks-light.png",
+  "previewPath": "brand/applications/pep-wordmarks-light.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}
