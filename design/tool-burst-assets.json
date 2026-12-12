@@ -1,0 +1,51 @@
+[
+  {
+    "name": "argocd",
+    "source": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/argocd/argocd-original.svg"
+  },
+  {
+    "name": "kubernetes",
+    "source": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kubernetes/kubernetes-original.svg"
+  },
+  {
+    "name": "github",
+    "source": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg"
+  },
+  {
+    "name": "gitlab",
+    "source": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gitlab/gitlab-original.svg"
+  },
+  {
+    "name": "backstage",
+    "source": "https://raw.githubusercontent.com/cncf/artwork/main/projects/backstage/icon/color/backstage-icon-color.svg"
+  },
+  {
+    "name": "docker",
+    "source": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg"
+  },
+  {
+    "name": "terraform",
+    "source": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/terraform/terraform-original.svg"
+  },
+  {
+    "name": "prometheus",
+    "source": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/prometheus/prometheus-original.svg"
+  },
+  {
+    "name": "port",
+    "source": "https://cdn.prod.website-files.com/622996415264e2107087774c/696e3d0369eeb01a644c73ca_Port%20symbol.svg",
+    "brand": "https://www.port.io/brand"
+  },
+  {
+    "name": "azure",
+    "source": "https://raw.githubusercontent.com/devicons/devicon/master/icons/azure/azure-original.svg"
+  },
+  {
+    "name": "aws",
+    "source": "https://raw.githubusercontent.com/devicons/devicon/master/icons/amazonwebservices/amazonwebservices-original.svg"
+  },
+  {
+    "name": "gcp",
+    "source": "https://raw.githubusercontent.com/devicons/devicon/master/icons/googlecloud/googlecloud-original.svg"
+  }
+]
