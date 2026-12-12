@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "8a56d2e4-3b58-48b9-b462-12dc85c10d55",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "aprende-de-0-platform-engineering",
+  "date": "2027-01-09",
+  "time": "09:00",
+  "endTime": "",
+  "city": {
+    "es-pe": "Lima",
+    "en": "Lima"
+  },
+  "venue": "UTEC",
+  "address": "",
+  "organizer": "Platform Engineering Perú",
+  "communityKind": "own",
+  "communityName": "Platform Engineering Perú",
+  "registerUrl": "",
+  "title": {
+    "es-pe": "Aprende de 0: Platform Engineering",
+    "en": "Learn Platform Engineering from Scratch"
+  },
+  "description": {
+    "es-pe": "Hands-on workshop de Platform Engineering desde cero: la infraestructura ni el despliegue deberían preocuparte. Explora Backstage (IDP / DevEx), catálogo, plantillas, Golden Paths y autoservicio junto a tecnologías como Kubernetes, Argo CD, Kyverno, Vault, Cert-manager, AWS y Azure.",
+    "en": "Hands-on Platform Engineering workshop from scratch: neither infrastructure nor deployment should worry you. Explore Backstage (IDP / DevEx), catalog, templates, Golden Paths, and self-service alongside technologies like Kubernetes, Argo CD, Kyverno, Vault, Cert-manager, AWS, and Azure."
+  },
+  "online": false,
+  "eventStatus": "limited",
+  "recording": "",
+  "timeZone": "America/Lima",
+  "speakerIds": [],
+  "displayOrder": 40
+}

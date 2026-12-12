@@ -15,7 +15,7 @@
         "src/modules/calendar/view.ts": "5943806b0bdbc6876452f3a5ad01a507eebaeece2932ee60eaef43ba114df38b",
         "src/modules/events/view.ts": "abb6746880f30c33f9fe7ffd0eae89fe1ee32e654713361aa00e437c8a3b1e86",
         "src/pages/[lang]/calendar/index.astro": "cbfbf47dd162972e6bdf7c83058fa66d77430fae459903272e5dafa5ed273490",
-        "src/components/layout/Header.astro": "0ed3f961c46a609d1c376cf217f667086036f25299b18ab1a92783933b1468cb",
+        "src/components/layout/Header.astro": "a4e81c9601d020872ce05ac6565a9e77933fc8974646a053c9098d7a8f472f04",
         "src/i18n/locales/es-pe.json": "b6fb13962915b3a44eaba03fe87a1c32245258fa4c3c4f990d3cc313a033c88c",
         "src/i18n/locales/en.json": "7cb9fd16e8659bbaf8cda51ca2f2dc29101dc5ab82c450ea7c26cd775ed3caa4"
       }
@@ -94,7 +94,7 @@
         "src/modules/blog/blog.css": "0396794fb77bdb41ace890ae081d11750a5f9a16e60589076cbbb36c8a2d9f9a",
         "src/pages/[lang]/blog/index.astro": "1f3aa396c47dab94ba33f4dda9caabd921f80aba7223cf817cb4741779f88cde",
         "src/pages/[lang]/blog/[slug].astro": "f75d0dd88101cfbd547c0ccf1f9a9da788e34bfeeea2e61336605f395e19553c",
-        "src/components/layout/Header.astro": "0ed3f961c46a609d1c376cf217f667086036f25299b18ab1a92783933b1468cb",
+        "src/components/layout/Header.astro": "a4e81c9601d020872ce05ac6565a9e77933fc8974646a053c9098d7a8f472f04",
         "src/i18n/locales/es-pe.json": "b6fb13962915b3a44eaba03fe87a1c32245258fa4c3c4f990d3cc313a033c88c",
         "src/i18n/locales/en.json": "7cb9fd16e8659bbaf8cda51ca2f2dc29101dc5ab82c450ea7c26cd775ed3caa4"
       }

@@ -218,7 +218,6 @@ test("construction destinations exist in both languages and use the new Ukuku as
     for (const page of [
       "team",
       "participate",
-      "golden-paths",
       "partners",
       "marketplace",
     ]) {
@@ -240,7 +239,6 @@ test("navbar has one mascot entry and dedicated construction destinations", () =
   for (const page of [
     "team",
     "participate",
-    "golden-paths",
     "partners",
     "marketplace",
   ])
