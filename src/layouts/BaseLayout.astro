@@ -1,4 +1,5 @@
 ---
+import SocialMeta from "@components/meta/SocialMeta.astro";
 import Favicons from "@components/meta/Favicons.astro";
 import "../styles/global.css";
 import "../modules/home/editorial.css";
@@ -116,16 +117,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         />
       </>
     )}
-    <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={pageDescription} />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={t("site.title")} />
-    {!standalone && <meta property="og:url" content={canonical} />}
-    <meta property="og:image" content={new URL(asset("og.jpg"), Astro.site)} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta property="og:locale" content={langCode(lang).replace("-", "_")} />
+    <SocialMeta lang={lang} title={pageTitle} description={pageDescription} canonical={standalone ? undefined : canonical} />
     <link rel="sitemap" href={asset("sitemap-index.xml")} />
     {jsonLd && (
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

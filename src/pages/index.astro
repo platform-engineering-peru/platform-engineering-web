@@ -1,12 +1,15 @@
 ---
+import SocialMeta from "@components/meta/SocialMeta.astro";
 import Favicons from "@components/meta/Favicons.astro";
 // GitHub Pages no permite redirecciones de servidor: se detecta el idioma
 // del navegador en cliente y se redirige, con fallback al idioma por defecto.
 // Cualquier variante de español (es, es-PE, es-419…) va a `es-pe`.
-import { defaultLang, localizePath } from '@i18n/index';
+import { defaultLang, localizePath, useTranslations } from '@i18n/index';
 
 const fallback = localizePath(defaultLang);
 const english = localizePath('en');
+const t = useTranslations(defaultLang);
+const canonical = new URL(fallback, Astro.site);
 ---
 
 <!doctype html>
@@ -14,8 +17,11 @@ const english = localizePath('en');
   <head>
     <meta charset="utf-8" />
     <Favicons />
+    <title>{t('site.title')}</title>
+    <meta name="description" content={t('site.description')} />
+    <SocialMeta lang={defaultLang} title={t('site.title')} description={t('site.description')} canonical={canonical} />
     <meta http-equiv="refresh" content={`0; url=${fallback}`} />
-    <link rel="canonical" href={fallback} />
+    <link rel="canonical" href={canonical} />
     <script is:inline define:vars={{ fallback, english }}>
       const langs = (navigator.languages || [navigator.language]).map((l) => l.toLowerCase());
       const firstKnown = langs.find((l) => l.startsWith('es') || l.startsWith('en'));

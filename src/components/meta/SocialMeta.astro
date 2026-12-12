@@ -1,0 +1,32 @@
+---
+import { asset } from '@lib/assets';
+import { useTranslations, type Lang } from '@i18n/index';
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonical?: URL;
+}
+const { lang, title, description, canonical } = Astro.props;
+const t = useTranslations(lang);
+const image = new URL(asset(`brand/social/community-ukuku-v1-${lang}.jpg`), Astro.site);
+const alt = lang === 'en'
+  ? 'Platform Engineering Perú — the official Ukuku mark and community colors.'
+  : 'Platform Engineering Perú — el logo oficial de Ukuku y los colores de la comunidad.';
+---
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={t('site.title')} />
+{canonical && <meta property="og:url" content={canonical} />}
+<meta property="og:image" content={image} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="640" />
+<meta property="og:image:alt" content={alt} />
+<meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_PE'} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={alt} />
