@@ -6,8 +6,11 @@ Astro builds static HTML for each supported locale. `src/layouts/BaseLayout.astr
 
 | Directory | Responsibility |
 | --- | --- |
+| `content/` | Schema-validated public JSON records (`events/`, `speakers/`, `resources/`, `courses/`, `organizers/`, `settings/`, `brands/`, `blog/`, `memories/`) and `publication-compatibility.json` |
 | `src/pages/` | Routes, redirects, robots.txt, and localized entry points |
 | `src/modules/home/` | Editorial sections, discovery hero, four Ukuku peeks |
+| `src/modules/events/` | Gatherings list (`/[lang]/events/`), event detail pages (`/[lang]/events/<slug>/`), status badges, and structured JSON-LD |
+| `src/modules/calendar/` | Tech Calendar (`/[lang]/calendar/`): first-person 3D Timeline Hall (`hall/`), Collection cards, `.ics` agenda drawer, and accessible Monthly Grid ([ADR-0001](ADR-0001-TIMELINE-HALL-AND-CANONICAL-EVENTS.md)) |
 | `src/modules/community/` | About content, connected-people network, organizers |
 | `src/modules/mascot/` | Ukuku story and scroll-driven seated motion |
 | `src/modules/resources/` | Resource archive, filtering, covers, and geometry |

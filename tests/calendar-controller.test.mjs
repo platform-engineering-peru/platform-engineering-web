@@ -89,3 +89,36 @@ test("calendar keyboard changes day/month and preserves safe links, attribution 
     window.happyDOM.abort();
   }
 });
+
+import { readFile } from "node:fs/promises";
+
+test("calendar page omits global footer and timeline dataset anchors Today between past and upcoming", async () => {
+  for (const lang of ["es-pe", "en"]) {
+    const html = await readFile(`dist/${lang}/calendar/index.html`, "utf8");
+    const win = new Window({
+      settings: {
+        disableCSSFileLoading: true,
+        disableJavaScriptFileLoading: true,
+      },
+    });
+    win.document.write(html);
+    assert.equal(
+      win.document.querySelector("footer"),
+      null,
+      `Footer must be omitted on /${lang}/calendar/`,
+    );
+    const hall = win.document.querySelector("[data-timeline-hall]");
+    assert.ok(hall);
+    assert.ok(win.document.querySelector("[data-hall-today]"));
+    assert.ok(win.document.querySelector("[data-hall-prev]"));
+    assert.ok(win.document.querySelector("[data-hall-next]"));
+    const items = JSON.parse(hall.dataset.items);
+    const startIdx = Number(hall.dataset.startIndex);
+    const todayIdx = Number(hall.dataset.todayIndex);
+    assert.ok(items.length >= 5);
+    assert.equal(items[0].past, true);
+    assert.equal(items[startIdx].past, false);
+    assert.ok(todayIdx > 0 && todayIdx < startIdx);
+    await win.happyDOM.abort();
+  }
+});

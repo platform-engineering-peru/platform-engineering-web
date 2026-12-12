@@ -1,8 +1,11 @@
 ---
-import { events, upcomingEvents } from '@data/events';
-import { localizePath, useTranslations, langCode, pick, type Lang } from '@i18n/index';
+import { events } from '@data/events';
+import { asset } from '@lib/assets';
+import { localizePath, useTranslations, langCode, type Lang } from '@i18n/index';
 import { limaDay, monthActivities } from './model';
 import { calendarView } from './view';
+import { buildHallDataset } from './hall/data';
+import type { HallCopy } from './hall/types';
 import './calendar.css';
 
 interface Props {
@@ -16,22 +19,45 @@ const today = limaDay(new Date());
 const month = today.slice(0, 7);
 const activities = events.map((event) => calendarView(event, lang));
 const current = monthActivities(activities, month);
-const upcoming = upcomingEvents();
-const nextEvent = upcoming[0];
-const nextView = nextEvent ? calendarView(nextEvent, lang) : null;
-const nextDay = nextEvent ? limaDay(nextEvent.startsAt) : null;
-const nextDateParts = nextDay
-  ? {
-      day: nextDay.slice(8, 10),
-      month: new Intl.DateTimeFormat(langCode(lang), {
-        month: 'short',
-        timeZone: 'UTC',
-      })
-        .format(new Date(nextDay + 'T12:00:00Z'))
-        .replace('.', '')
-        .toUpperCase(),
-    }
-  : null;
+
+const statusText = (key: string) => {
+  const map: Record<string, string> = {
+    open: t('event.status.open'),
+    limited: t('event.status.limited'),
+    free: t('event.status.free'),
+    soldout: t('event.status.soldout'),
+    past: t('event.status.past'),
+  };
+  return map[key] || key;
+};
+
+const dataset = buildHallDataset(
+  events,
+  lang,
+  today,
+  statusText,
+  localizePath(lang, '/participate'),
+);
+
+const todayLabelFormatted = new Intl.DateTimeFormat(langCode(lang), {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+  .format(new Date(`${today}T12:00:00Z`))
+  .replace('.', '')
+  .toUpperCase();
+
+const hallCopy: HallCopy = {
+  en,
+  today,
+  todayLabel: en ? 'TODAY' : 'HOY',
+  todaySub: todayLabelFormatted,
+  participateHref: localizePath(lang, '/participate'),
+  markUrl: asset('brand/official/mark.png'),
+};
+
 const label = new Intl.DateTimeFormat(langCode(lang), {
   month: 'long',
   year: 'numeric',
@@ -40,158 +66,374 @@ const label = new Intl.DateTimeFormat(langCode(lang), {
 ---
 
 <div class="studio-page calendar-page">
-  <header class="studio-hero ed-wrap calendar-hero">
-    <p class="ed-kicker">
-      <span class="ed-dot"></span>
-      <span class="cal-mask"><span class="cal-rise" style="--cal-i:0">{t('calendar.kicker')}</span></span>
-    </p>
-    <div class="studio-hero__row">
-      <h1>
-        <span class="cal-mask"><span class="cal-rise" style="--cal-i:1">{t('calendar.title')}</span></span>
-        <span class="cal-mask"><em class="cal-rise" style="--cal-i:2">{t('calendar.titleAccent')}</em></span>
-      </h1>
-    </div>
-    <div class="studio-hero__bottom">
-      <p class="cal-mask"><span class="cal-rise" style="--cal-i:3">{t('calendar.lead')}</span></p>
-      <span class="studio-index">PE / CALENDAR</span>
-    </div>
-  </header>
+  <button type="button" data-jump-day="" data-hall-jump-proxy hidden aria-hidden="true"></button>
 
-  {nextEvent && nextView && nextDay && nextDateParts && (
-    <section class="ed-wrap calendar-spotlight-wrap" aria-label={en ? 'Next gathering' : 'Próximo encuentro'}>
-      <div class="calendar-spotlight">
-        <div class="calendar-spotlight__date" aria-hidden="true">
-          <span class="calendar-spotlight__day">{nextDateParts.day}</span>
-          <span class="calendar-spotlight__month">{nextDateParts.month} · {nextDay.slice(0, 4)}</span>
-        </div>
-        <div class="calendar-spotlight__body">
-          <div class="calendar-spotlight__meta">
-            <span class="calendar-pill calendar-pill--live">
-              <span class="calendar-pill__dot" aria-hidden="true"></span>
-              {en ? 'NEXT GATHERING' : 'PRÓXIMO ENCUENTRO'}
-            </span>
-            <span class={`calendar-pill calendar-pill--status-${nextEvent.status}`}>
-              {t(`event.status.${nextEvent.status}` as const)}
-            </span>
-          </div>
-          <h2>
-            <a href={nextView.href}>{pick(nextEvent.title, lang)} ↗</a>
-          </h2>
-          <p class="calendar-spotlight__details">
-            <span>{nextView.time}</span>
-            <span aria-hidden="true">·</span>
-            <span>{nextEvent.venue}, {pick(nextEvent.city, lang)}</span>
-          </p>
-        </div>
-        <div class="calendar-spotlight__actions">
-          <button type="button" class="calendar-spotlight__jump" data-jump-day={nextDay}>
-            {en ? 'Locate on calendar' : 'Ubicar en calendario'} ↓
-          </button>
-          <a class="calendar-spotlight__link" href={nextView.href}>
-            {en ? 'Event details' : 'Ver evento'} ↗
-          </a>
-        </div>
-      </div>
-    </section>
-  )}
-
+  {/* =====================================================================
+      TIMELINE HALL — First-person 3D Curved Chronological Gallery
+     ===================================================================== */}
   <section
-    class="ed-wrap tech-calendar"
-    data-tech-calendar
-    data-lang={lang}
-    data-today={today}
-    data-activities={JSON.stringify(activities)}
+    class="timeline-hall"
+    data-timeline-hall
+    data-items={JSON.stringify(dataset.items)}
+    data-copy={JSON.stringify(hallCopy)}
+    data-start-index={String(dataset.startIndex)}
+    data-today-index={String(dataset.todayIndex)}
+    aria-label={t('calendar.pageTitle')}
   >
-    <div class="calendar-toolbar">
-      <div class="calendar-toolbar__heading">
-        <span class="calendar-toolbar__eyebrow">{en ? 'MONTHLY SCHEDULE' : 'PROGRAMACIÓN MENSUAL'}</span>
-        <h2 id="calendar-month" data-month-label aria-live="polite">{label}</h2>
-      </div>
-      <div class="calendar-toolbar__right">
-        <div class="calendar-filters" role="group" aria-label={en ? 'Filter by community' : 'Filtrar por comunidad'} data-calendar-filters hidden>
-          <button type="button" class="is-active" data-calendar-filter="all" aria-pressed="true">
-            {en ? 'All' : 'Todos'}
+    <div class="hall-stage">
+      <div class="hall-canvas" data-hall-canvas></div>
+      <div class="hall-veil" data-hall-veil></div>
+    </div>
+
+    <div class="hall-gui" data-hall-gui>
+      <div class="hall-topbar">
+        <nav class="hall-scrub" data-hall-scrubber aria-label={en ? 'Chronological timeline' : 'Línea de tiempo cronológica'}></nav>
+        <div class="hall-topbar__right">
+          <button type="button" class="hall-util-pill" data-hall-lighting title={en ? 'Switch gallery lighting' : 'Cambiar iluminación de la sala'}>
+            <span class="hall-util-pill__icon" aria-hidden="true">◐</span>
+            <span>{en ? 'AMBIENCE' : 'AMBIENTE'}</span>
           </button>
-          <button type="button" data-calendar-filter="own" aria-pressed="false">
-            Platform Engineering Perú
-          </button>
-          <button type="button" data-calendar-filter="guest" aria-pressed="false">
-            {en ? 'Invited' : 'Invitadas'}
+          <button type="button" class="hall-bag-btn" data-open-bag aria-label={en ? 'My saved agenda' : 'Mi agenda guardada'}>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="17" rx="2" />
+              <path d="M8 2v4M16 2v4M3 10h18" />
+            </svg>
+            <span class="hall-bag-btn__label">{en ? 'AGENDA' : 'MI AGENDA'}</span>
+            <span class="hall-bag-badge" data-bag-badge hidden>0</span>
           </button>
         </div>
-        <div class="calendar-controls" data-calendar-controls hidden>
-          <button type="button" data-month-step="-1" aria-label={t('calendar.previous')}>←</button>
-          <button type="button" data-calendar-today>{t('calendar.today')}</button>
-          <button type="button" data-month-step="1" aria-label={t('calendar.next')}>→</button>
+      </div>
+
+      <div class="hall-arrows">
+        <button type="button" class="hall-arrow" data-hall-prev title={en ? 'Step back in time (past events)' : 'Retroceder en el tiempo (eventos pasados)'} aria-label={en ? 'Step back in time' : 'Retroceder en el tiempo'}>←</button>
+        <button type="button" class="hall-arrow hall-arrow--today is-active" data-hall-today title={en ? 'Jump to Today' : 'Volver a Hoy'} aria-label={en ? 'Jump to Today' : 'Ir a Hoy'}>
+          <span>{en ? 'TODAY' : 'HOY'}</span>
+        </button>
+        <button type="button" class="hall-arrow" data-hall-next title={en ? 'Advance in time (upcoming events)' : 'Adelantar en el tiempo (próximos eventos)'} aria-label={en ? 'Advance in time' : 'Adelantar en el tiempo'}>→</button>
+      </div>
+
+      <div class="hall-hint" aria-live="polite">
+        <span class="hall-mask"><span class="hall-rise" style="--ri:0" data-hall-hint-1></span></span>
+        <span class="hall-mask"><span class="hall-rise" style="--ri:1" data-hall-hint-2></span></span>
+      </div>
+
+      <div class="hall-toggle" role="group" aria-label={en ? 'View mode' : 'Modo de vista'}>
+        <button type="button" class="is-active" data-hall-mode="hall" aria-pressed="true">
+          {en ? 'GALLERY' : 'SALA 3D'}
+        </button>
+        <button type="button" data-hall-mode="list" aria-pressed="false">
+          {en ? 'LIST' : 'COLECCIÓN'}
+        </button>
+        <button type="button" data-hall-mode="month" aria-pressed="false">
+          {en ? 'MONTH' : 'MES'}
+        </button>
+      </div>
+
+      <div class="hall-caption">
+        <p class="hall-kicker">
+          <span class="hall-mask"><span class="hall-rise" style="--ri:2" data-hall-kicker>{t('calendar.kicker')}</span></span>
+        </p>
+        <div class="hall-headline-wrap">
+          <h1 class="hall-headline" data-hall-headline>
+            <span class="hall-mask"><span class="hall-rise" style="--ri:3">{en ? 'TIMELINE HALL' : 'SALA DEL TIEMPO'}</span></span>
+          </h1>
+          <button type="button" class="hall-enter" data-hall-enter>
+            <span class="hall-mask"><span class="hall-rise" style="--ri:4">{en ? 'ENTER THE COLLECTION →' : 'EXPLORAR LA COLECCIÓN →'}</span></span>
+          </button>
         </div>
       </div>
     </div>
 
-    <div class="calendar-subbar">
-      <p class="calendar-zone">{t('calendar.zone')}</p>
-      <div class="calendar-legend" aria-hidden="true">
-        <span class="calendar-legend__item">
-          <i class="calendar-legend__dot calendar-legend__dot--own"></i>
-          Platform Engineering Perú
-        </span>
-        <span class="calendar-legend__item">
-          <i class="calendar-legend__dot calendar-legend__dot--guest"></i>
-          {en ? 'Invited communities' : 'Comunidades invitadas'}
-        </span>
-      </div>
-    </div>
+    <button type="button" class="hall-pill" data-hall-pill>
+      {en ? 'OPEN GATHERING' : 'ABRIR ENCUENTRO'}
+    </button>
 
-    <div class="calendar-layout" data-month-view hidden>
-      <div class="calendar-stage">
-        <p class="calendar-help">{t('calendar.keyboard')}</p>
-        <div role="grid" aria-labelledby="calendar-month" class="calendar-grid" data-calendar-grid></div>
-      </div>
-      <section class="calendar-day-detail" aria-labelledby="calendar-day-title">
-        <div class="calendar-day-detail__head">
-          <span class="calendar-day-detail__kicker">{en ? 'SELECTED DAY' : 'DÍA SELECCIONADO'}</span>
-          <h3 id="calendar-day-title" data-day-label></h3>
+    {/* Full Event Page (opens with 3D-to-DOM flyer transition) */}
+    <section class="hall-page" data-hall-page hidden aria-label={en ? 'Gathering details' : 'Detalle del encuentro'}>
+      <div class="hall-subnav">
+        <button type="button" class="hall-subnav__back" data-hall-mode="hall">
+          ← {en ? 'Back to 3D Hall' : 'Volver a Sala 3D'}
+        </button>
+        <div class="hall-toggle" role="group">
+          <button type="button" data-hall-mode="hall" aria-pressed="false">{en ? 'GALLERY' : 'SALA 3D'}</button>
+          <button type="button" data-hall-mode="list" aria-pressed="false">{en ? 'LIST' : 'COLECCIÓN'}</button>
+          <button type="button" data-hall-mode="month" aria-pressed="false">{en ? 'MONTH' : 'MES'}</button>
         </div>
-        <div data-day-activities aria-live="polite"></div>
-      </section>
-    </div>
-
-    <section class="calendar-agenda" aria-labelledby="calendar-agenda-title">
-      <div class="calendar-agenda__head">
-        <h3 id="calendar-agenda-title">{t('calendar.agenda')}</h3>
+        <button type="button" class="hall-bag-btn" data-open-bag>
+          <span>{en ? 'AGENDA' : 'MI AGENDA'}</span>
+          <span class="hall-bag-badge" data-bag-badge hidden>0</span>
+        </button>
       </div>
-      <div data-month-activities>
-        {current.length ? (
-          current.map((activity) => (
-            <article class="calendar-activity" data-kind={activity.kind || 'own'}>
-              <div class="calendar-activity__top">
-                <time datetime={activity.startsAt}>
-                  {limaDay(activity.startsAt)} · {activity.time}
-                </time>
-                {activity.community && (
-                  <span class={`calendar-badge calendar-badge--${activity.kind === 'guest' ? 'guest' : 'own'}`}>
-                    {activity.community}
-                  </span>
-                )}
+
+      <div class="hall-page__grid">
+        <div class="hall-page__left">
+          <div class="hall-page__sticky">
+            <div class="hall-page__art" data-detail-art></div>
+            <div class="hall-page__art-meta" data-detail-meta>
+              <span data-detail-index>01 / 08</span>
+              <button type="button" class="hall-page__room-btn" data-detail-room>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+                  <path d="M3 7l9 5 9-5M12 12v10" />
+                </svg>
+                <span>{en ? 'View in room' : 'Ver en sala 3D'}</span>
+              </button>
+              <span class="hall-page__status" data-detail-status></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hall-page__right" data-detail-right>
+          <h2 class="hall-page__title" data-detail-title></h2>
+          <p class="hall-page__comm" data-detail-community></p>
+          <p class="hall-page__desc" data-detail-desc></p>
+          <p class="hall-page__date" data-detail-date></p>
+          <p class="hall-page__tz">{t('calendar.zone')}</p>
+
+          <div class="hall-chips-group">
+            <div class="hall-chips-label">
+              <span>{en ? 'VENUE & MODALITY' : 'SEDE Y MODALIDAD'}</span>
+              <em data-chip-format-val></em>
+            </div>
+          </div>
+
+          <div class="hall-chips-group">
+            <div class="hall-chips-label">
+              <span>{en ? 'CALENDAR EXPORT' : 'FORMATO DE EXPORTACIÓN'}</span>
+              <em data-chip-export-val>Apple / Outlook (.ics)</em>
+            </div>
+            <div class="hall-chips-row">
+              <button type="button" class="hall-chip is-on" data-export-chip="ics">.ICS (Apple / Outlook)</button>
+              <button type="button" class="hall-chip" data-export-chip="gcal">Google Calendar</button>
+            </div>
+          </div>
+
+          <div class="hall-buy-row">
+            <button type="button" class="hall-btn-primary" data-detail-save>
+              {en ? '+ SAVE TO MY AGENDA' : '+ GUARDAR EN MI AGENDA'}
+            </button>
+            <button type="button" class="hall-btn-outline" data-detail-export>
+              {en ? 'EXPORT' : 'EXPORTAR'}
+            </button>
+          </div>
+
+          <div class="hall-secondary-row">
+            <a class="hall-text-link" data-detail-link href="#">
+              {en ? 'FULL EVENT PAGE ↗' : 'PÁGINA COMPLETA DEL EVENTO ↗'}
+            </a>
+            <button type="button" class="hall-text-link" data-detail-locate>
+              {en ? 'LOCATE ON MONTH GRID ↓' : 'UBICAR EN GRILLA MENSUAL ↓'}
+            </button>
+          </div>
+
+          <div class="hall-acc">
+            <div class="hall-acc__item is-open">
+              <button type="button" class="hall-acc__head" data-acc-toggle aria-expanded="true">
+                <span>{en ? 'Location & Schedule' : 'Ubicación y Horario'}</span>
+                <i aria-hidden="true">+</i>
+              </button>
+              <div class="hall-acc__body" style="max-height: 160px;">
+                <p data-acc-venue></p>
               </div>
-              <h4>
-                <a href={activity.href}>{activity.title} ↗</a>
-              </h4>
-              <p>{activity.venue}</p>
-            </article>
-          ))
-        ) : (
-          <p class="calendar-empty">{t('calendar.empty')}</p>
-        )}
+            </div>
+            <div class="hall-acc__item">
+              <button type="button" class="hall-acc__head" data-acc-toggle aria-expanded="false">
+                <span>{en ? 'Host Community' : 'Comunidad Organizadora'}</span>
+                <i aria-hidden="true">+</i>
+              </button>
+              <div class="hall-acc__body">
+                <p data-acc-community></p>
+              </div>
+            </div>
+            <div class="hall-acc__item">
+              <button type="button" class="hall-acc__head" data-acc-toggle aria-expanded="false">
+                <span>{en ? 'Speakers & Program' : 'Ponentes y Programa'}</span>
+                <i aria-hidden="true">+</i>
+              </button>
+              <div class="hall-acc__body">
+                <p data-acc-speakers></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hall-band" data-detail-band>
+        <h3 class="hall-band__title">{en ? 'NEXT ON THE TIMELINE' : 'CONTINÚA EN LA LÍNEA DE TIEMPO'}</h3>
+        <div class="hall-band__row" data-detail-related></div>
       </div>
     </section>
 
-    <p class="calendar-footnote">
-      {t('calendar.note')} <a href={localizePath(lang, '/events')}>{t('calendar.events')} ↗</a>
-    </p>
+    {/* Collection / List View */}
+    <section class="hall-list" data-hall-list hidden aria-label={en ? 'All gatherings' : 'Todos los encuentros'}>
+      <div class="hall-subnav">
+        <button type="button" class="hall-subnav__back" data-hall-mode="hall">
+          ← {en ? 'Enter 3D Hall' : 'Entrar a Sala 3D'}
+        </button>
+        <div class="hall-toggle" role="group">
+          <button type="button" data-hall-mode="hall" aria-pressed="false">{en ? 'GALLERY' : 'SALA 3D'}</button>
+          <button type="button" class="is-active" data-hall-mode="list" aria-pressed="true">{en ? 'LIST' : 'COLECCIÓN'}</button>
+          <button type="button" data-hall-mode="month" aria-pressed="false">{en ? 'MONTH' : 'MES'}</button>
+        </div>
+        <button type="button" class="hall-bag-btn" data-open-bag>
+          <span>{en ? 'AGENDA' : 'MI AGENDA'}</span>
+          <span class="hall-bag-badge" data-bag-badge hidden>0</span>
+        </button>
+      </div>
+
+      <div class="hall-list__head">
+        <h2>{en ? 'TIMELINE HALL — ALL GATHERINGS' : 'SALA DEL TIEMPO — TODOS LOS ENCUENTROS'}</h2>
+        <div class="hall-chips-row">
+          <button type="button" class="hall-chip is-on" data-list-filter="all">{en ? 'All' : 'Todos'}</button>
+          <button type="button" class="hall-chip" data-list-filter="own">Platform Engineering Perú</button>
+          <button type="button" class="hall-chip" data-list-filter="guest">{en ? 'Invited communities' : 'Comunidades invitadas'}</button>
+        </div>
+      </div>
+      <div class="hall-list__grid" data-hall-list-grid></div>
+    </section>
+
+    {/* Slide-in Personal Agenda Drawer */}
+    <div class="hall-drawer-backdrop" data-hall-drawer-backdrop hidden></div>
+    <aside class="hall-drawer" data-hall-drawer aria-hidden="true" aria-label={en ? 'Your saved agenda' : 'Tu agenda guardada'}>
+      <div class="hall-drawer__head">
+        <h3>{en ? 'YOUR AGENDA' : 'MI AGENDA'}</h3>
+        <button type="button" class="hall-drawer__close" data-close-bag aria-label={en ? 'Close' : 'Cerrar'}>×</button>
+      </div>
+      <div class="hall-drawer__items" data-drawer-items></div>
+      <div class="hall-drawer__foot">
+        <div class="hall-drawer__row">
+          <span>{en ? 'Saved gatherings' : 'Encuentros guardados'}</span>
+          <strong data-drawer-total>0</strong>
+        </div>
+        <button type="button" class="hall-btn-primary hall-btn-primary--full" data-drawer-export>
+          {en ? 'DOWNLOAD AGENDA (.ICS) →' : 'DESCARGAR AGENDA (.ICS) →'}
+        </button>
+      </div>
+    </aside>
   </section>
+
+  {/* =====================================================================
+      CLASSIC ACCESSIBLE MONTH GRID (Progressive fallback + MONTH view)
+     ===================================================================== */}
+  <div class="hall-month-wrap" data-month-section>
+    <div class="ed-wrap hall-month-bar">
+      <button type="button" class="hall-subnav__back" data-hall-mode="hall">
+        ← {en ? 'Return to 3D Timeline Hall' : 'Volver a la Sala del Tiempo 3D'}
+      </button>
+      <div class="hall-toggle" role="group">
+        <button type="button" data-hall-mode="hall" aria-pressed="false">{en ? 'GALLERY' : 'SALA 3D'}</button>
+        <button type="button" data-hall-mode="list" aria-pressed="false">{en ? 'LIST' : 'COLECCIÓN'}</button>
+        <button type="button" class="is-active" data-hall-mode="month" aria-pressed="true">{en ? 'MONTH' : 'MES'}</button>
+      </div>
+    </div>
+
+    <section
+      class="ed-wrap tech-calendar"
+      data-tech-calendar
+      data-lang={lang}
+      data-today={today}
+      data-activities={JSON.stringify(activities)}
+    >
+      <div class="calendar-toolbar">
+        <div class="calendar-toolbar__heading">
+          <span class="calendar-toolbar__eyebrow">{en ? 'MONTHLY SCHEDULE' : 'PROGRAMACIÓN MENSUAL'}</span>
+          <h2 id="calendar-month" data-month-label aria-live="polite">{label}</h2>
+        </div>
+        <div class="calendar-toolbar__right">
+          <div class="calendar-filters" role="group" aria-label={en ? 'Filter by community' : 'Filtrar por comunidad'} data-calendar-filters hidden>
+            <button type="button" class="is-active" data-calendar-filter="all" aria-pressed="true">
+              {en ? 'All' : 'Todos'}
+            </button>
+            <button type="button" data-calendar-filter="own" aria-pressed="false">
+              Platform Engineering Perú
+            </button>
+            <button type="button" data-calendar-filter="guest" aria-pressed="false">
+              {en ? 'Invited' : 'Invitadas'}
+            </button>
+          </div>
+          <div class="calendar-controls" data-calendar-controls hidden>
+            <button type="button" data-month-step="-1" aria-label={t('calendar.previous')}>←</button>
+            <button type="button" data-calendar-today>{t('calendar.today')}</button>
+            <button type="button" data-month-step="1" aria-label={t('calendar.next')}>→</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="calendar-subbar">
+        <p class="calendar-zone">{t('calendar.zone')}</p>
+        <div class="calendar-legend" aria-hidden="true">
+          <span class="calendar-legend__item">
+            <i class="calendar-legend__dot calendar-legend__dot--own"></i>
+            Platform Engineering Perú
+          </span>
+          <span class="calendar-legend__item">
+            <i class="calendar-legend__dot calendar-legend__dot--guest"></i>
+            {en ? 'Invited communities' : 'Comunidades invitadas'}
+          </span>
+        </div>
+      </div>
+
+      <div class="calendar-layout" data-month-view hidden>
+        <div class="calendar-stage">
+          <p class="calendar-help">{t('calendar.keyboard')}</p>
+          <div role="grid" aria-labelledby="calendar-month" class="calendar-grid" data-calendar-grid></div>
+        </div>
+        <section class="calendar-day-detail" aria-labelledby="calendar-day-title">
+          <div class="calendar-day-detail__head">
+            <span class="calendar-day-detail__kicker">{en ? 'SELECTED DAY' : 'DÍA SELECCIONADO'}</span>
+            <h3 id="calendar-day-title" data-day-label></h3>
+          </div>
+          <div data-day-activities aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section class="calendar-agenda" aria-labelledby="calendar-agenda-title">
+        <div class="calendar-agenda__head">
+          <h3 id="calendar-agenda-title">{t('calendar.agenda')}</h3>
+        </div>
+        <div data-month-activities>
+          {current.length ? (
+            current.map((activity) => (
+              <article class="calendar-activity" data-kind={activity.kind || 'own'}>
+                <div class="calendar-activity__top">
+                  <time datetime={activity.startsAt}>
+                    {limaDay(activity.startsAt)} · {activity.time}
+                  </time>
+                  {activity.community && (
+                    <span class={`calendar-badge calendar-badge--${activity.kind === 'guest' ? 'guest' : 'own'}`}>
+                      {activity.community}
+                    </span>
+                  )}
+                </div>
+                <h4>
+                  <a href={activity.href}>{activity.title} ↗</a>
+                </h4>
+                <p>{activity.venue}</p>
+              </article>
+            ))
+          ) : (
+            <p class="calendar-empty">{t('calendar.empty')}</p>
+          )}
+        </div>
+      </section>
+
+      <p class="calendar-footnote">
+        {t('calendar.note')} <a href={localizePath(lang, '/events')}>{t('calendar.events')} ↗</a>
+      </p>
+    </section>
+  </div>
 </div>
 
 <script>
   import { initializeCalendars } from './controller';
+  import { mountTimelineHall } from './hall/client';
+
   initializeCalendars();
+  mountTimelineHall((day) => {
+    const proxy = document.querySelector<HTMLButtonElement>('[data-hall-jump-proxy]');
+    if (proxy) {
+      proxy.dataset.jumpDay = day;
+      proxy.click();
+    }
+  });
 </script>
