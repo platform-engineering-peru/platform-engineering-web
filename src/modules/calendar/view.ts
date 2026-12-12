@@ -13,6 +13,7 @@ export interface ActivityView {
   venue: string;
   community: string | null;
   kind: string | null;
+  status?: string;
   sourceUrl: string | null;
   sourceZone: string;
 }
@@ -36,6 +37,7 @@ export function calendarView(event: CommunityEvent, lang: Lang): ActivityView {
     venue: event.venue,
     community: attribution(event),
     kind: event.communityKind ?? null,
+    status: event.status,
     sourceUrl: event.activityUrl
       ? sourceLink(event.activityUrl)
       : event.communityUrl

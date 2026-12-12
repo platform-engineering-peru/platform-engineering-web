@@ -16,12 +16,14 @@ export function initializeCalendars() {
       root.dataset.initialized = "true";
       const en = root.dataset.lang === "en";
       const locale = en ? "en" : "es-PE";
-      const activities = JSON.parse(
+      const allActivities = JSON.parse(
         root.dataset.activities ?? "[]",
       ) as ActivityView[];
       const today = root.dataset.today!;
       let selected = today,
-        month = today.slice(0, 7);
+        month = today.slice(0, 7),
+        activeFilter: "all" | "own" | "guest" = "all";
+
       const grid = root.querySelector<HTMLElement>("[data-calendar-grid]")!;
       const monthLabel = root.querySelector<HTMLElement>("[data-month-label]")!;
       const dayLabel = root.querySelector<HTMLElement>("[data-day-label]")!;
@@ -29,10 +31,15 @@ export function initializeCalendars() {
         "[data-month-activities]",
       )!;
       const dayList = root.querySelector<HTMLElement>("[data-day-activities]")!;
+      const filterGroup = root.querySelector<HTMLElement>(
+        "[data-calendar-filters]",
+      );
+
       const format = (day: string, options: Intl.DateTimeFormatOptions) =>
         new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(
           new Date(day + "T12:00:00Z"),
         );
+
       const element = <K extends keyof HTMLElementTagNameMap>(
         tag: K,
         text?: string,
@@ -41,6 +48,14 @@ export function initializeCalendars() {
         if (text) el.textContent = text;
         return el;
       };
+
+      function filteredActivities(): ActivityView[] {
+        if (activeFilter === "all") return allActivities;
+        if (activeFilter === "guest")
+          return allActivities.filter((item) => item.kind === "guest");
+        return allActivities.filter((item) => item.kind !== "guest");
+      }
+
       function list(target: HTMLElement, items: ActivityView[]) {
         target.replaceChildren();
         if (!items.length) {
@@ -54,35 +69,46 @@ export function initializeCalendars() {
           target.append(empty);
           return;
         }
-        items.forEach((item) => {
+        items.forEach((item, index) => {
           const article = element("article");
           article.className = "calendar-activity";
+          article.dataset.kind = item.kind === "guest" ? "guest" : "own";
+          article.style.setProperty("--item-i", String(index));
+
+          const top = element("div");
+          top.className = "calendar-activity__top";
+
           const time = element(
             "time",
             `${format(limaDay(item.startsAt), { day: "numeric", month: "short" })} · ${item.time}`,
           );
           time.dateTime = item.startsAt;
+          top.append(time);
+
+          if (item.community) {
+            const badge = element(
+              "span",
+              (item.kind === "guest"
+                ? en
+                  ? "Invited community: "
+                  : "Comunidad invitada: "
+                : item.kind === "own"
+                  ? en
+                    ? "Our community: "
+                    : "Nuestra comunidad: "
+                  : "") + item.community,
+            );
+            badge.className = `calendar-badge calendar-badge--${item.kind === "guest" ? "guest" : "own"}`;
+            top.append(badge);
+          }
+
           const title = element("h4");
           const link = element("a", item.title + " ↗");
           link.href = item.href;
           title.append(link);
-          article.append(time, title);
-          if (item.community)
-            article.append(
-              element(
-                "p",
-                (item.kind === "guest"
-                  ? en
-                    ? "Invited community: "
-                    : "Comunidad invitada: "
-                  : item.kind === "own"
-                    ? en
-                      ? "Our community: "
-                      : "Nuestra comunidad: "
-                    : "") + item.community,
-              ),
-            );
-          article.append(element("p", item.venue));
+
+          article.append(top, title, element("p", item.venue));
+
           if (item.sourceZone !== "America/Lima")
             article.append(
               element(
@@ -104,12 +130,13 @@ export function initializeCalendars() {
           target.append(article);
         });
       }
+
       function render(focus = false) {
         monthLabel.textContent = format(month + "-01", {
           month: "long",
           year: "numeric",
         });
-        const items = monthActivities(activities, month);
+        const items = monthActivities(filteredActivities(), month);
         grid.replaceChildren();
         const header = element("div");
         header.setAttribute("role", "row");
@@ -135,10 +162,16 @@ export function initializeCalendars() {
               const dayItems = items.filter(
                 (item) => limaDay(item.startsAt) === day,
               );
-              const button = element("button", String(Number(day.slice(-2))));
+              const button = element("button");
               button.type = "button";
               button.dataset.day = day;
               button.tabIndex = day === selected ? 0 : -1;
+              if (dayItems.length) button.classList.add("has-events");
+
+              const num = element("span", String(Number(day.slice(-2))));
+              num.className = "calendar-day-num";
+              button.append(num);
+
               button.setAttribute(
                 "aria-label",
                 format(day, {
@@ -154,10 +187,27 @@ export function initializeCalendars() {
               cell.setAttribute("aria-selected", String(day === selected));
               if (day === today) button.setAttribute("aria-current", "date");
               if (dayItems.length) {
+                const indicators = element("span");
+                indicators.className = "calendar-indicators";
+                indicators.setAttribute("aria-hidden", "true");
+
+                const hasGuest = dayItems.some((i) => i.kind === "guest");
+                const hasOwn = dayItems.some((i) => i.kind !== "guest");
+                if (hasOwn) {
+                  const dot = element("i");
+                  dot.className = "calendar-dot calendar-dot--own";
+                  indicators.append(dot);
+                }
+                if (hasGuest) {
+                  const dot = element("i");
+                  dot.className = "calendar-dot calendar-dot--guest";
+                  indicators.append(dot);
+                }
+
                 const count = element("span", String(dayItems.length));
                 count.className = "calendar-count";
-                count.setAttribute("aria-hidden", "true");
-                button.append(count);
+                indicators.append(count);
+                button.append(indicators);
               }
               button.addEventListener("click", () => {
                 selected = day;
@@ -212,6 +262,7 @@ export function initializeCalendars() {
             .querySelector<HTMLButtonElement>(`[data-day="${selected}"]`)
             ?.focus({ preventScroll: true });
       }
+
       root
         .querySelectorAll<HTMLButtonElement>("[data-month-step]")
         .forEach((button) =>
@@ -221,6 +272,7 @@ export function initializeCalendars() {
             render();
           }),
         );
+
       root
         .querySelector<HTMLButtonElement>("[data-calendar-today]")!
         .addEventListener("click", () => {
@@ -228,6 +280,45 @@ export function initializeCalendars() {
           month = selected.slice(0, 7);
           render(true);
         });
+
+      if (filterGroup) {
+        filterGroup.hidden = false;
+        filterGroup
+          .querySelectorAll<HTMLButtonElement>("[data-calendar-filter]")
+          .forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const nextFilter = btn.dataset.calendarFilter as
+                | "all"
+                | "own"
+                | "guest";
+              if (nextFilter === activeFilter) return;
+              activeFilter = nextFilter;
+              filterGroup
+                .querySelectorAll<HTMLButtonElement>("[data-calendar-filter]")
+                .forEach((other) => {
+                  const active = other === btn;
+                  other.classList.toggle("is-active", active);
+                  other.setAttribute("aria-pressed", String(active));
+                });
+              render();
+            });
+          });
+      }
+
+      const page = root.closest(".calendar-page") ?? document;
+      page
+        .querySelectorAll<HTMLButtonElement>("[data-jump-day]")
+        .forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetDay = btn.dataset.jumpDay;
+            if (!targetDay) return;
+            selected = targetDay;
+            month = targetDay.slice(0, 7);
+            render(true);
+            root.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+
       root.querySelector<HTMLElement>("[data-calendar-controls]")!.hidden =
         false;
       root.querySelector<HTMLElement>("[data-month-view]")!.hidden = false;

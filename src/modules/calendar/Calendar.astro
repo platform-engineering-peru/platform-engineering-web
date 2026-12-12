@@ -1,32 +1,197 @@
 ---
-import {events} from '@data/events';
-import {localizePath,useTranslations,langCode,type Lang} from '@i18n/index';
-import {limaDay,monthActivities} from './model';
-import {calendarView} from './view';
+import { events, upcomingEvents } from '@data/events';
+import { localizePath, useTranslations, langCode, pick, type Lang } from '@i18n/index';
+import { limaDay, monthActivities } from './model';
+import { calendarView } from './view';
 import './calendar.css';
-interface Props {lang:Lang}
-const {lang}=Astro.props;
-const t=useTranslations(lang);
-const today=limaDay(new Date());
-const month=today.slice(0,7);
-const activities=events.map(event=>calendarView(event,lang));
-const current=monthActivities(activities,month);
-const label=new Intl.DateTimeFormat(langCode(lang),{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z'));
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const en = lang === 'en';
+const today = limaDay(new Date());
+const month = today.slice(0, 7);
+const activities = events.map((event) => calendarView(event, lang));
+const current = monthActivities(activities, month);
+const upcoming = upcomingEvents();
+const nextEvent = upcoming[0];
+const nextView = nextEvent ? calendarView(nextEvent, lang) : null;
+const nextDay = nextEvent ? limaDay(nextEvent.startsAt) : null;
+const nextDateParts = nextDay
+  ? {
+      day: nextDay.slice(8, 10),
+      month: new Intl.DateTimeFormat(langCode(lang), {
+        month: 'short',
+        timeZone: 'UTC',
+      })
+        .format(new Date(nextDay + 'T12:00:00Z'))
+        .replace('.', '')
+        .toUpperCase(),
+    }
+  : null;
+const label = new Intl.DateTimeFormat(langCode(lang), {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(month + '-01T12:00:00Z'));
 ---
+
 <div class="studio-page calendar-page">
-  <header class="studio-hero ed-wrap"><p class="ed-kicker"><span class="ed-dot"></span>{t('calendar.kicker')}</p><div class="studio-hero__row"><h1>{t('calendar.title')}<br/><em>{t('calendar.titleAccent')}</em></h1></div><div class="studio-hero__bottom"><p>{t('calendar.lead')}</p><span class="studio-index">PE / CALENDAR</span></div></header>
-  <section class="ed-wrap tech-calendar" data-tech-calendar data-lang={lang} data-today={today} data-activities={JSON.stringify(activities)}>
-    <div class="calendar-toolbar"><h2 id="calendar-month" data-month-label aria-live="polite">{label}</h2><div class="calendar-controls" data-calendar-controls hidden><button type="button" data-month-step="-1" aria-label={t('calendar.previous')}>←</button><button type="button" data-calendar-today>{t('calendar.today')}</button><button type="button" data-month-step="1" aria-label={t('calendar.next')}>→</button></div></div>
-    <p class="calendar-zone">{t('calendar.zone')}</p>
-    <div class="calendar-layout" data-month-view hidden>
-      <div><p class="calendar-help">{t('calendar.keyboard')}</p><div role="grid" aria-labelledby="calendar-month" class="calendar-grid" data-calendar-grid></div></div>
-      <section class="calendar-day-detail" aria-labelledby="calendar-day-title"><h3 id="calendar-day-title" data-day-label></h3><div data-day-activities aria-live="polite"></div></section>
+  <header class="studio-hero ed-wrap calendar-hero">
+    <p class="ed-kicker">
+      <span class="ed-dot"></span>
+      <span class="cal-mask"><span class="cal-rise" style="--cal-i:0">{t('calendar.kicker')}</span></span>
+    </p>
+    <div class="studio-hero__row">
+      <h1>
+        <span class="cal-mask"><span class="cal-rise" style="--cal-i:1">{t('calendar.title')}</span></span>
+        <span class="cal-mask"><em class="cal-rise" style="--cal-i:2">{t('calendar.titleAccent')}</em></span>
+      </h1>
     </div>
-    <section class="calendar-agenda" aria-labelledby="calendar-agenda-title"><h3 id="calendar-agenda-title">{t('calendar.agenda')}</h3><div data-month-activities>{current.length?current.map(activity=><article class="calendar-activity"><time datetime={activity.startsAt}>{limaDay(activity.startsAt)} · {activity.time}</time><h4><a href={activity.href}>{activity.title} ↗</a></h4>{activity.community&&<p>{activity.community}</p>}<p>{activity.venue}</p></article>):<p class="calendar-empty">{t('calendar.empty')}</p>}</div></section>
-    <p class="calendar-footnote">{t('calendar.note')} <a href={localizePath(lang,'/events')}>{t('calendar.events')} ↗</a></p>
+    <div class="studio-hero__bottom">
+      <p class="cal-mask"><span class="cal-rise" style="--cal-i:3">{t('calendar.lead')}</span></p>
+      <span class="studio-index">PE / CALENDAR</span>
+    </div>
+  </header>
+
+  {nextEvent && nextView && nextDay && nextDateParts && (
+    <section class="ed-wrap calendar-spotlight-wrap" aria-label={en ? 'Next gathering' : 'Próximo encuentro'}>
+      <div class="calendar-spotlight">
+        <div class="calendar-spotlight__date" aria-hidden="true">
+          <span class="calendar-spotlight__day">{nextDateParts.day}</span>
+          <span class="calendar-spotlight__month">{nextDateParts.month} · {nextDay.slice(0, 4)}</span>
+        </div>
+        <div class="calendar-spotlight__body">
+          <div class="calendar-spotlight__meta">
+            <span class="calendar-pill calendar-pill--live">
+              <span class="calendar-pill__dot" aria-hidden="true"></span>
+              {en ? 'NEXT GATHERING' : 'PRÓXIMO ENCUENTRO'}
+            </span>
+            <span class={`calendar-pill calendar-pill--status-${nextEvent.status}`}>
+              {t(`event.status.${nextEvent.status}` as const)}
+            </span>
+          </div>
+          <h2>
+            <a href={nextView.href}>{pick(nextEvent.title, lang)} ↗</a>
+          </h2>
+          <p class="calendar-spotlight__details">
+            <span>{nextView.time}</span>
+            <span aria-hidden="true">·</span>
+            <span>{nextEvent.venue}, {pick(nextEvent.city, lang)}</span>
+          </p>
+        </div>
+        <div class="calendar-spotlight__actions">
+          <button type="button" class="calendar-spotlight__jump" data-jump-day={nextDay}>
+            {en ? 'Locate on calendar' : 'Ubicar en calendario'} ↓
+          </button>
+          <a class="calendar-spotlight__link" href={nextView.href}>
+            {en ? 'Event details' : 'Ver evento'} ↗
+          </a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section
+    class="ed-wrap tech-calendar"
+    data-tech-calendar
+    data-lang={lang}
+    data-today={today}
+    data-activities={JSON.stringify(activities)}
+  >
+    <div class="calendar-toolbar">
+      <div class="calendar-toolbar__heading">
+        <span class="calendar-toolbar__eyebrow">{en ? 'MONTHLY SCHEDULE' : 'PROGRAMACIÓN MENSUAL'}</span>
+        <h2 id="calendar-month" data-month-label aria-live="polite">{label}</h2>
+      </div>
+      <div class="calendar-toolbar__right">
+        <div class="calendar-filters" role="group" aria-label={en ? 'Filter by community' : 'Filtrar por comunidad'} data-calendar-filters hidden>
+          <button type="button" class="is-active" data-calendar-filter="all" aria-pressed="true">
+            {en ? 'All' : 'Todos'}
+          </button>
+          <button type="button" data-calendar-filter="own" aria-pressed="false">
+            Platform Engineering Perú
+          </button>
+          <button type="button" data-calendar-filter="guest" aria-pressed="false">
+            {en ? 'Invited' : 'Invitadas'}
+          </button>
+        </div>
+        <div class="calendar-controls" data-calendar-controls hidden>
+          <button type="button" data-month-step="-1" aria-label={t('calendar.previous')}>←</button>
+          <button type="button" data-calendar-today>{t('calendar.today')}</button>
+          <button type="button" data-month-step="1" aria-label={t('calendar.next')}>→</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="calendar-subbar">
+      <p class="calendar-zone">{t('calendar.zone')}</p>
+      <div class="calendar-legend" aria-hidden="true">
+        <span class="calendar-legend__item">
+          <i class="calendar-legend__dot calendar-legend__dot--own"></i>
+          Platform Engineering Perú
+        </span>
+        <span class="calendar-legend__item">
+          <i class="calendar-legend__dot calendar-legend__dot--guest"></i>
+          {en ? 'Invited communities' : 'Comunidades invitadas'}
+        </span>
+      </div>
+    </div>
+
+    <div class="calendar-layout" data-month-view hidden>
+      <div class="calendar-stage">
+        <p class="calendar-help">{t('calendar.keyboard')}</p>
+        <div role="grid" aria-labelledby="calendar-month" class="calendar-grid" data-calendar-grid></div>
+      </div>
+      <section class="calendar-day-detail" aria-labelledby="calendar-day-title">
+        <div class="calendar-day-detail__head">
+          <span class="calendar-day-detail__kicker">{en ? 'SELECTED DAY' : 'DÍA SELECCIONADO'}</span>
+          <h3 id="calendar-day-title" data-day-label></h3>
+        </div>
+        <div data-day-activities aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="calendar-agenda" aria-labelledby="calendar-agenda-title">
+      <div class="calendar-agenda__head">
+        <h3 id="calendar-agenda-title">{t('calendar.agenda')}</h3>
+      </div>
+      <div data-month-activities>
+        {current.length ? (
+          current.map((activity) => (
+            <article class="calendar-activity" data-kind={activity.kind || 'own'}>
+              <div class="calendar-activity__top">
+                <time datetime={activity.startsAt}>
+                  {limaDay(activity.startsAt)} · {activity.time}
+                </time>
+                {activity.community && (
+                  <span class={`calendar-badge calendar-badge--${activity.kind === 'guest' ? 'guest' : 'own'}`}>
+                    {activity.community}
+                  </span>
+                )}
+              </div>
+              <h4>
+                <a href={activity.href}>{activity.title} ↗</a>
+              </h4>
+              <p>{activity.venue}</p>
+            </article>
+          ))
+        ) : (
+          <p class="calendar-empty">{t('calendar.empty')}</p>
+        )}
+      </div>
+    </section>
+
+    <p class="calendar-footnote">
+      {t('calendar.note')} <a href={localizePath(lang, '/events')}>{t('calendar.events')} ↗</a>
+    </p>
   </section>
 </div>
+
 <script>
-  import {initializeCalendars} from './controller';
+  import { initializeCalendars } from './controller';
   initializeCalendars();
 </script>
