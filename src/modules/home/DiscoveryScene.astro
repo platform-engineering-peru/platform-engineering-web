@@ -1,146 +1,84 @@
 ---
 import { asset } from "@lib/assets";
 import type { Lang } from "@i18n/config";
-interface Props {
-  lang: Lang;
-}
+interface Props { lang: Lang }
 const { lang } = Astro.props;
 const en = lang === "en";
 ---
 
-<div class="discovery" data-discovery>
-  <div class="discovery__stage" data-scan-stage>
-    <div class="discovery__object" data-scan-object>
-      <img class="discovery__light" src={asset("illustrations/platform-stack-light.webp")} width="1024" height="1024" alt="" aria-hidden="true" />
-      <img
-        class="discovery__base"
-        src={asset("illustrations/platform-stack.webp")}
-        width="1254"
-        height="1254"
-        fetchpriority="high"
-        alt={
-          en
-            ? "Four floating glass layers representing a developer platform, orchestration, data and infrastructure."
-            : "Cuatro capas flotantes de vidrio que representan una plataforma de desarrollo, orquestación, datos e infraestructura."
-        }
-      />
-      <div class="discovery__reveal" data-scan-reveal aria-hidden="true">
-        <img
-          src={asset("illustrations/platform-scan.webp")}
-          width="1254"
-          height="1254"
-          alt=""
-        />
-      </div>
+<div class="discovery fabric-scene" data-fabric-scene data-face={asset("brand/official/mark.png")} data-cloth={asset("illustrations/velvet-sheet.webp")} data-tools={JSON.stringify(["argocd","kubernetes","github","gitlab","backstage","port","docker","terraform","prometheus","azure","aws","gcp"].map(name => ({name,src:asset(`illustrations/tools/${name}.svg`)})))}>
+  <div class="fabric-scene__stage" data-fabric-stage>
+    <button class="fabric-scene__hit" data-fabric-hit hidden type="button" aria-label={en ? "Drop Ukuku and discover tools" : "Haz caer a Ukuku y descubre herramientas"} title={en ? "Click to drop" : "Haz clic para hacerlo caer"}></button>
+    <div class="fabric-scene__particles" data-fabric-particles aria-hidden="true"></div>
+    <span class="fabric-scene__status" data-fabric-status role="status"></span>
+    <div class="fabric-scene__glow" aria-hidden="true"></div>
+    <img class="fabric-scene__cloth" src={asset("illustrations/ukuku-fabric-platforms.webp")} width="1280" height="1280" alt="" aria-hidden="true" />
+    <div class="fabric-scene__emblem">
+      <img src={asset("brand/official/mark.png")} width="1254" height="1254"
+        alt={en ? "A rotating coin with Ukuku on the front and the Peruvian flag on the reverse, above violet, emerald and lavender fabric." : "Una moneda giratoria con Ukuku al frente y la bandera de Perú en el reverso, sobre telas violeta, esmeralda y lavanda."} />
     </div>
-    <div class="discovery__reticle" aria-hidden="true">
-      <span></span>
-      <span></span>
-      <span></span>
-      <span></span>
-      <b>DISCOVERY SCAN</b>
+    <div class="discovery__callout fabric-scene__note--people" aria-hidden="true">
+      <i>✳</i>
+      <span>{en ? "PEOPLE FIRST" : "PRIMERO LAS PERSONAS"}<strong>{en ? "A little support. A big leap." : "Un poco de apoyo. Un gran salto."}</strong></span>
     </div>
-    <div
-      class="discovery__callout discovery__callout--portal"
-      aria-hidden="true"
-    >
-      <i>⌘</i>
-      <span>
-        DEVELOPER PORTAL
-        <strong>
-          {en
-            ? "One place. More possibilities."
-            : "Un lugar. Más posibilidades."}
-        </strong>
-      </span>
-    </div>
-    <div
-      class="discovery__callout discovery__callout--infra"
-      aria-hidden="true"
-    >
+    <div class="discovery__callout fabric-scene__note--platform" aria-hidden="true">
       <i>◈</i>
-      <span>
-        BUILT FOR DEVELOPERS
-        <strong>
-          {en ? "Complexity, under control." : "Complejidad, bajo control."}
-        </strong>
-      </span>
+      <span>{en ? "BUILT TOGETHER" : "CONSTRUIMOS JUNTOS"}<strong>{en ? "Room for every builder." : "Espacio para quienes construyen."}</strong></span>
     </div>
-    <span class="discovery__coordinate" aria-hidden="true">
-      PE / ARCHITECTURE — 001
-    </span>
   </div>
-
+  <div class="fabric-scene__caption">
+    <span>{en ? "CLICK UKUKU · DISCOVER TOOLS" : "TOCA A UKUKU · DESCUBRE HERRAMIENTAS"}</span>
+    <button type="button" data-fabric-pause hidden aria-pressed="false"
+      data-pause-label={en ? "Pause animation" : "Pausar animación"}
+      data-resume-label={en ? "Resume animation" : "Reanudar animación"}>
+      <span data-fabric-icon aria-hidden="true">Ⅱ</span>
+      <span data-fabric-label>{en ? "Pause animation" : "Pausar animación"}</span>
+    </button>
+  </div>
 </div>
+
+<style>
+  .fabric-scene__hit { position:absolute; z-index:2; padding:0; border:0; border-radius:50%; background:transparent; transform:translate(-50%,-50%); cursor:pointer; touch-action:manipulation; }
+  .fabric-scene__hit:focus-visible { outline:2px solid var(--hero-ink, #5b2eff); outline-offset:5px; }
+  .fabric-scene__particles { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1; }
+  .fabric-scene__particles :global(.tool-bubble) { position:absolute; display:grid; place-items:center; width:36px; height:36px; border:1px solid #c4b5fd99; border-radius:50%; background:radial-gradient(circle at 30% 20%,#fff,#eee9ffeb); box-shadow:0 2px 12px #5b2eff20,inset 0 1px 3px #fff; will-change:transform,opacity; }
+  .fabric-scene__particles :global(.tool-bubble img) { width:65%; height:65%; object-fit:contain; }
+  .fabric-scene__particles :global(.tool-dust) { position:absolute; width:5px; height:5px; border-radius:50%; background:#c4b5fd; box-shadow:0 0 6px #c4b5fd55; }
+  .fabric-scene__status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .fabric-scene { width: 100%; }
+  .fabric-scene__stage { position: relative; aspect-ratio: 1 / 1.08; isolation: isolate; }
+  .fabric-scene__glow { position: absolute; inset: 10% 0 0; background: radial-gradient(ellipse, #5b2eff18, transparent 68%); }
+  .fabric-scene__cloth { position: absolute; left: 0; bottom: 0; width: 100%; height: 76%; object-fit: contain; }
+  .fabric-scene__emblem { position: absolute; left: 32%; top: 14%; width: 38%; aspect-ratio: 1; display: grid; place-items: center; background: #fffdfb; border-radius: 50%; box-shadow: inset -4px -5px 8px #b8aaca55, 0 15px 25px #090c2022; transform: rotate(-12deg); }
+  .fabric-scene__emblem img { width: 110%; max-width: none; height: auto; }
+  .fabric-scene.is-rendered :is(.fabric-scene__cloth, .fabric-scene__emblem) { opacity: 0; }
+  .fabric-scene__stage :global(.fabric-scene__canvas) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .fabric-scene__note--people { left: 0; top: 25%; max-width: 36%; z-index: 1; }
+  .fabric-scene__note--platform { right: 0; bottom: 12%; z-index: 1; }
+  .fabric-scene__caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6%; color: var(--hero-muted); font-size: 9px; letter-spacing: .12em; }
+  .fabric-scene__caption button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid currentColor; border-radius: 24px; background: transparent; color: inherit; font: inherit; font-size: 10px; letter-spacing: 0; cursor: pointer; }
+  .fabric-scene__caption button[hidden] { display: none; }
+  .fabric-scene__caption button:focus-visible { outline: 2px solid #5b2eff; outline-offset: 4px; }
+  :global(html[data-theme="light"]) .fabric-scene__caption { color: #625574; }
+  @media (max-width: 760px) {
+    .fabric-scene__hit { position:absolute; z-index:2; padding:0; border:0; border-radius:50%; background:transparent; transform:translate(-50%,-50%); cursor:pointer; touch-action:manipulation; }
+  .fabric-scene__hit:focus-visible { outline:2px solid var(--hero-ink, #5b2eff); outline-offset:5px; }
+  .fabric-scene__particles { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1; }
+  .fabric-scene__particles :global(.tool-bubble) { position:absolute; display:grid; place-items:center; width:36px; height:36px; border:1px solid #c4b5fd99; border-radius:50%; background:radial-gradient(circle at 30% 20%,#fff,#eee9ffeb); box-shadow:0 2px 12px #5b2eff20,inset 0 1px 3px #fff; will-change:transform,opacity; }
+  .fabric-scene__particles :global(.tool-bubble img) { width:65%; height:65%; object-fit:contain; }
+  .fabric-scene__particles :global(.tool-dust) { position:absolute; width:5px; height:5px; border-radius:50%; background:#c4b5fd; box-shadow:0 0 6px #c4b5fd55; }
+  .fabric-scene__status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .fabric-scene { margin-top: 10px; }
+    .fabric-scene__stage { aspect-ratio: 1 / 1.12; margin-block: 40px 32px; }
+    .fabric-scene__note--people { top: 20%; max-width: 35%; }
+    .fabric-scene__note--platform { bottom: -20px; }
+    .fabric-scene__caption { padding: 0 3%; font-size: 8px; }
+  }
+</style>
+
 <script>
-  import {
-    easePoint,
-    localPointer,
-    type Point,
-  } from "@components/motion/pointer";
-  document.querySelectorAll<HTMLElement>("[data-discovery]").forEach((root) => {
-    const stage = root.querySelector<HTMLElement>("[data-scan-stage]")!;
-    const object = root.querySelector<HTMLElement>("[data-scan-object]")!;
-    const reduced = matchMedia("(prefers-reduced-motion:reduce)");
-    let current: Point = { x: 0, y: 0 },
-      target: Point = { x: 0, y: 0 },
-      frame = 0,
-      active = false;
-    const draw = () => {
-      frame = 0;
-      current = reduced.matches ? { ...target } : easePoint(current, target);
-      stage.style.setProperty("--scan-x", `${current.x}px`);
-      stage.style.setProperty("--scan-y", `${current.y}px`);
-      if (Math.hypot(target.x - current.x, target.y - current.y) > 0.1)
-        frame = requestAnimationFrame(draw);
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(draw);
-    };
-    stage.addEventListener(
-      "pointermove",
-      (event) => {
-        const rect = stage.getBoundingClientRect();
-        target = localPointer(event.clientX, event.clientY, rect);
-        if (!active) {
-          current = { ...target };
-          active = true;
-          stage.classList.add("is-scanning");
-        }
-        if (!reduced.matches && event.pointerType === "mouse") {
-          object.style.setProperty(
-            "--rx",
-            `${-(target.y / rect.height - 0.5) * 5}deg`,
-          );
-          object.style.setProperty(
-            "--ry",
-            `${(target.x / rect.width - 0.5) * 7}deg`,
-          );
-        }
-        schedule();
-      },
-      { passive: true },
-    );
-    const reset = () => {
-      active = false;
-      stage.classList.remove("is-scanning");
-      object.style.setProperty("--rx", "0deg");
-      object.style.setProperty("--ry", "0deg");
-      cancelAnimationFrame(frame);
-      frame = 0;
-    };
-    stage.addEventListener("pointerleave", reset);
-    reduced.addEventListener("change", reset);
-    window.addEventListener("resize", reset, { passive: true });
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) reset();
-    });
-    document.addEventListener(
-      "astro:before-swap",
-      () => {
-        cancelAnimationFrame(frame);
-      },
-      { once: true },
-    );
+  import { mountFabricScene } from './fabric-scene';
+  document.querySelectorAll<HTMLElement>('[data-fabric-scene]').forEach((root) => {
+    void mountFabricScene(root);
   });
 </script>

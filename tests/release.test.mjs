@@ -25,7 +25,11 @@ test('rendered pages use optimized previews while preserving original downloads'
  const mascot=await readFile('dist/es-pe/mascot/index.html','utf8');
  const branding=await readFile('dist/es-pe/branding/index.html','utf8');
  assert.ok(home.includes('ukuku-peek-atlas.webp'));
- assert.ok(home.includes('platform-stack-light.webp'));
+ assert.ok(home.includes('ukuku-fabric-platforms.webp'));
+ assert.ok(home.includes('velvet-sheet.webp'));
+ assert.ok(!home.includes('isotipo-ukuku-monolinea-violeta.svg'));
+ assert.ok(!home.includes('data-scan-reveal'));
+ assert.ok(home.includes('Pausar animación'));
  assert.ok(mascot.includes('ukuku-seated-slide-rim.webp'));
  assert.match(branding,/src="[^"]*brand\/applications\/ukuku-plush\.webp"/);
  assert.match(branding,/href="[^"]*brand\/applications\/ukuku-plush\.png"[^>]*download/);
