@@ -127,7 +127,7 @@ When `"communityKind"` is `"guest"`, the schema **requires** both `"communityNam
 ## 5. When Modifying Calendar or Gathering Renderer Code
 
 - **Content-only changes** (`content/events/*.json`, `content/speakers/*.json`) do **not** require touching `content/publication-compatibility.json`.
-- **Renderer or schema changes** (`src/modules/calendar/*`, `src/modules/events/*`, `src/pages/[lang]/calendar/*`, `src/pages/[lang]/events/*`, `src/data/events.ts`, `content/schemas/events-v1.schema.json`) are pinned by SHA-256 in `content/publication-compatibility.json` (`tests/public-content-boundary.test.mjs`). Keep `data-tech-calendar` hooks compatible with `tests/calendar-controller.test.mjs` and refresh the affected SHA-256 digests in `content/publication-compatibility.json`.
+- **Renderer or schema changes** (`src/modules/calendar/*`, `src/modules/events/*`, `src/pages/[lang]/calendar/*`, `src/pages/[lang]/events/*`, `src/data/events.ts`, `content/schemas/events-v1.schema.json`) are pinned by SHA-256 in `content/publication-compatibility.json` (`tests/public-content-boundary.test.mjs`) **and** mirrored byte-for-byte in `community-admin/contracts/publication-compatibility.json` (`community-admin/src/server/editorial-sync/compatibility.ts`). Keep `data-tech-calendar` hooks compatible with `tests/calendar-controller.test.mjs`, refresh the affected SHA-256 digests in `content/publication-compatibility.json`, and copy it identically to `community-admin/contracts/publication-compatibility.json`.
 
 ---
 

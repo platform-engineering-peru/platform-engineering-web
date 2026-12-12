@@ -42,7 +42,7 @@ Every public activity lives as a single JSON record in `content/events/<uuid>.js
 
 ### 4. Renderer Compatibility Pinning
 
-`content/publication-compatibility.json` pins SHA-256 digests of the event schema, data readers, and calendar/event renderer files (`Calendar.astro`, `calendar.css`, `controller.ts`, `model.ts`, `view.ts`, `src/pages/[lang]/calendar/index.astro`, etc.). Content-only additions in `content/events/*.json` require **no** manifest hash edits; renderer changes must update the corresponding SHA-256 entries after verifying compatibility with `community-admin` publication contracts.
+`content/publication-compatibility.json` (mirrored identically in `community-admin/contracts/publication-compatibility.json`) pins SHA-256 digests of the event schema, data readers, and calendar/event renderer files (`Calendar.astro`, `calendar.css`, `controller.ts`, `model.ts`, `view.ts`, `src/pages/[lang]/calendar/index.astro`, etc.). Content-only additions in `content/events/*.json` require **no** manifest hash edits; renderer changes must update the corresponding SHA-256 entries in both files so `community-admin` E2E verification (`admin-e2e`) stays aligned.
 
 ## Consequences
 
