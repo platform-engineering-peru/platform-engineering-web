@@ -28,6 +28,8 @@ const browser = await chromium.launch({ channel: "chrome", headless: true }),
     reducedMotion: "reduce",
     timezoneId: "America/Los_Angeles",
   });
+// Match the synthetic calendar fixture without freezing browser timers.
+await page.clock.setFixedTime(new Date("2026-11-16T18:00:00Z"));
 page.setDefaultTimeout(15000);
 const errors: string[] = [];
 page.on("pageerror", (e) => errors.push(e.message));
