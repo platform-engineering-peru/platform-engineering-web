@@ -29,3 +29,9 @@ test('renderer compatibility manifest pins the actual reader and schema bytes fo
   assert.equal(createHash('sha256').update(readFileSync(new URL('../'+file.path,import.meta.url))).digest('hex'),file.sha256,file.path);
  }
 });
+
+test('website and admin share the same reviewed publication contract',()=>{
+ const website=readFileSync(new URL('../content/publication-compatibility.json',import.meta.url),'utf8');
+ const admin=readFileSync(new URL('../community-admin/contracts/publication-compatibility.json',import.meta.url),'utf8');
+ assert.equal(admin,website,'Update both reviewed descriptors when public readers change');
+});
