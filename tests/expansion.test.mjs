@@ -307,9 +307,17 @@ test("expiry on boot and resume hides carousel/list entries, closes detail and c
   );
   fixture.remove();
 });
-test("a due expiry timer removes the last open role without private polling", async () => {
+test("a due expiry timer removes the last open role without private polling", async (t) => {
   const { initOpportunities } =
     await import("../src/modules/opportunities/opportunities.ts");
+  let now = Date.now();
+  let expiryCallback;
+  t.mock.method(Date, "now", () => now);
+  t.mock.method(window, "setTimeout", (callback, delay) => {
+    assert.ok(delay > 0 && delay <= 61);
+    expiryCallback = callback;
+    return 0;
+  });
   const fixture = q("[data-jobs]").cloneNode(true);
   document.body.append(fixture);
   fixture
@@ -320,7 +328,9 @@ test("a due expiry timer removes the last open role without private polling", as
   initOpportunities(fixture);
   fixture.querySelector("[data-job-open]").click();
   assert.equal(fixture.querySelector("dialog").open, true);
-  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(typeof expiryCallback, "function");
+  now += 61;
+  expiryCallback();
   assert.equal(fixture.querySelector("dialog").open, false);
   assert.equal(
     fixture.querySelector("[data-job-position]").textContent,
