@@ -3,7 +3,7 @@
 ## Source of truth
 
 - Community URLs and contact: `src/data/site.ts`. Unconfirmed channels remain `null`; never substitute invented links.
-- Events: `src/data/events.ts`; speaker records: `src/data/speakers.ts`.
+- Events (both Gatherings and Tech Calendar): `content/events/<uuid>.json` (validated against `content/schemas/events-v1.schema.json` and projected by `src/data/events.ts`); speaker records: `content/speakers/<uuid>.json` (`src/data/speakers.ts`). See the full step-by-step playbook in [EVENTS_AND_CALENDAR.md](EVENTS_AND_CALENDAR.md) and [ADR-0001](ADR-0001-TIMELINE-HALL-AND-CANONICAL-EVENTS.md).
 - Organizers: `src/data/organizers.ts`. Keep Josua first and ensure each profile's artwork, name, role, and links refer to the same person.
 - Curated resources: `src/data/resources.ts`.
 - Opportunities: `src/data/opportunities.ts`. Demonstration listings need verified replacements before they can be described as real openings.
@@ -12,7 +12,7 @@
 
 ## Add an event
 
-Follow the existing event type and entries. Supply a unique slug, Lima-local date/time, venue or online location, both language versions, registration URL when confirmed, and names that match speaker records. Event detail routes are generated automatically. Upcoming/past classification happens at build time; the scheduled deployment refreshes it daily.
+Create a schema-valid JSON record in `content/events/<uuid>.json` following [EVENTS_AND_CALENDAR.md](EVENTS_AND_CALENDAR.md). Supply a unique `id` (UUID v4), `slug`, `displayOrder`, Lima-local `date`/`time` (`America/Lima`), `venue` or `online: true`, bilingual `title` and `description`, `communityKind` (`"own"` for Platform Engineering Perú or `"guest"` with `communityName` and HTTPS `communityUrl`), optional `registerUrl` when confirmed, and `speakerIds` referencing published records in `content/speakers/`. Both Gatherings (`/[lang]/events/` and `/[lang]/events/<slug>/`) and the Tech Calendar (`/[lang]/calendar/`: 3D Timeline Hall, Collection, and Monthly Grid) update automatically from this single file. Upcoming/past classification happens at build time; the scheduled deployment refreshes it daily.
 
 ## Add a route
 

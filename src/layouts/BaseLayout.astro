@@ -28,6 +28,7 @@ interface Props {
   /** Datos estructurados schema.org de la página. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   editorial?: boolean;
+  hideFooter?: boolean;
 }
 
 const {
@@ -37,6 +38,7 @@ const {
   standalone = false,
   jsonLd,
   editorial = true,
+  hideFooter = false,
 } = Astro.props;
 const t = useTranslations(lang);
 const pageTitle = title ? `${title} | ${t("site.title")}` : t("site.title");
@@ -139,7 +141,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main-content">
       <slot />
     </main>
-    <Footer lang={lang} />
+    {!hideFooter && <Footer lang={lang} />}
     <JoinDialog lang={lang} />
     <SiteSearch lang={lang} />
     <SiteMotion />

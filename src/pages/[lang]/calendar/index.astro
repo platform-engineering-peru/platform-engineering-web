@@ -6,4 +6,4 @@ export const getStaticPaths=getLangPaths;
 const lang=Astro.params.lang as Lang;
 const t=useTranslations(lang);
 ---
-<BaseLayout lang={lang} title={t('calendar.pageTitle')} description={t('calendar.lead')}><Calendar lang={lang}/></BaseLayout>
+<BaseLayout lang={lang} title={t('calendar.pageTitle')} description={t('calendar.lead')} hideFooter><Calendar lang={lang}/></BaseLayout>

@@ -18,6 +18,7 @@ These instructions apply to the entire repository. Preserve the approved version
 - Use `asset()` from `src/lib/assets.ts` for public files and `localizePath()` for internal routes. Never hardcode root-relative URLs in new components: repository-subpath hosting is tested in CI.
 - Keep dictionaries and locale configuration synchronized. Not all feature copy lives in dictionaries; inspect feature copy modules and bilingual props as well.
 - Keep content data separate from animation state. Match organizer artwork, background name, visible name, biography, and links by organizer identity, never by a second hardcoded ordering.
+- Canonical public events live in `content/events/<uuid>.json` (`content/schemas/events-v1.schema.json`) and automatically populate **both** Gatherings (`/[lang]/events/` and `/[lang]/events/<slug>/`) and the Tech Calendar (`/[lang]/calendar/`: 3D Timeline Hall, Collection, and Monthly Grid). Never hardcode events in components or duplicate event arrays; follow [`docs/EVENTS_AND_CALENDAR.md`](docs/EVENTS_AND_CALENDAR.md) and [`docs/ADR-0001-TIMELINE-HALL-AND-CANONICAL-EVENTS.md`](docs/ADR-0001-TIMELINE-HALL-AND-CANONICAL-EVENTS.md).
 
 ## Approved design decisions
 
