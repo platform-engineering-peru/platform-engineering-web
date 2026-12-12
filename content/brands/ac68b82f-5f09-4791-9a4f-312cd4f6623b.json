@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "ac68b82f-5f09-4791-9a4f-312cd4f6623b",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-blueprint-vol3",
+  "title": {
+    "es-pe": "Polos Blueprint Vol. 3 — Split X-Ray y Dual-Tilt CAD",
+    "en": "Blueprint Tees Vol. 3 — Split X-Ray & Dual-Tilt CAD"
+  },
+  "description": {
+    "es-pe": "División central en rayos X (Ukuku / 3 Capas) y grilla inclinada -10° en hueso.",
+    "en": "Center X-Ray axis split (Ukuku / 3-Layer stack) and -10° tilted CAD grid on bone white."
+  },
+  "displayOrder": 628,
+  "path": "brand/applications/pep-blueprint-vol3.png",
+  "originalPath": "brand/applications/pep-blueprint-vol3.png",
+  "previewPath": "brand/applications/pep-blueprint-vol3.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}

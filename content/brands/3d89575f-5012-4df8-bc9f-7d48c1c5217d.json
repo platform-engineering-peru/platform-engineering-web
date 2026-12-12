@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "3d89575f-5012-4df8-bc9f-7d48c1c5217d",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-blueprint-polos-wordmark",
+  "title": {
+    "es-pe": "Polos Blueprint con wordmark P≡P de 3 capas",
+    "en": "Blueprint tees with 3-layer P≡P wordmark"
+  },
+  "description": {
+    "es-pe": "Aplicación directa del wordmark P≡P con las tres capas y bandera peruana.",
+    "en": "Direct application of the 3-layer P≡P wordmark with Peruvian flag."
+  },
+  "displayOrder": 622,
+  "path": "brand/applications/pep-blueprint-polos-wordmark.png",
+  "originalPath": "brand/applications/pep-blueprint-polos-wordmark.png",
+  "previewPath": "brand/applications/pep-blueprint-polos-wordmark.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "3fb7905c-e788-40bb-8ff2-2db3a5ad0f2c",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-tech-jacket",
+  "title": {
+    "es-pe": "Chamarra tipo chaqueta fina Tech Softshell (PEP × Ukuku)",
+    "en": "Lightweight Tech Softshell jacket (PEP × Ukuku)"
+  },
+  "description": {
+    "es-pe": "Corte entallado en micro-ripstop negro mate con franja reflectiva trasera.",
+    "en": "Tailored matte-black micro-ripstop jacket with reflective tri-layer back bar."
+  },
+  "displayOrder": 624,
+  "path": "brand/applications/pep-tech-jacket.png",
+  "originalPath": "brand/applications/pep-tech-jacket.png",
+  "previewPath": "brand/applications/pep-tech-jacket.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "55e20cf2-9d7f-4e4b-ba7f-18779d80bc74",
+  "status": "published",
+  "updatedAt": null,
+  "slug": "pep-blueprint-vol1",
+  "title": {
+    "es-pe": "Polos Blueprint Vol. 1 — Cyber Dark y 3-Layer Spec",
+    "en": "Blueprint Tees Vol. 1 — Cyber Dark & 3-Layer Spec"
+  },
+  "description": {
+    "es-pe": "Doble capa violeta/esmeralda en negro mate y esquema Z-AXIS de 3 capas en hueso.",
+    "en": "Dual violet/emerald layer on matte black and 3-layer Z-AXIS schematic on bone white."
+  },
+  "displayOrder": 625,
+  "path": "brand/applications/pep-blueprint-vol1.png",
+  "originalPath": "brand/applications/pep-blueprint-vol1.png",
+  "previewPath": "brand/applications/pep-blueprint-vol1.webp",
+  "dimensionsLabel": "",
+  "usage": "application",
+  "kind": "merchandise",
+  "approved": true
+}
