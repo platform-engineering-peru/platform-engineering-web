@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Responsive QA — local only</title><style>body{font:16px system-ui;margin:20px;background:#eee;color:#111}button,select,input{font:inherit;padding:8px}pre{white-space:pre-wrap}iframe{box-sizing:content-box;background:white;border:2px solid #333;display:block;height:850px}header{position:sticky;top:0;background:#eee;padding:10px;z-index:2}</style>
+<header><button id="run">Run all routes</button> <select id="route"></select> <input id="width" type="number" value="390" size="5"><select id="theme"><option>light</option><option>dark</option></select><button id="preview">Preview</button><span id="status"></span></header><pre id="report"></pre><iframe id="frame"></iframe>
+<script>
+const paths=/* ROUTES */[];
+const route=document.querySelector('#route'),width=document.querySelector('#width'),theme=document.querySelector('#theme'),frame=document.querySelector('#frame'),report=document.querySelector('#report'),run=document.querySelector('#run'),preview=document.querySelector('#preview'),status=document.querySelector('#status');
+route.innerHTML=paths.map(p=>`<option>${p}</option>`).join('');
+const results=[];window.auditResults=results;
+async function show(path,w,t){localStorage.setItem('pe-theme',t);frame.style.width=w+'px';await new Promise(resolve=>{frame.onload=resolve;frame.src=path});await frame.contentDocument.fonts.ready;await new Promise(r=>setTimeout(r,150));}
+function inspect(){const d=frame.contentDocument,w=d.documentElement.clientWidth;const out=[];for(const e of d.querySelectorAll('main h1,main h2,main h3,main p,main button,main input,main select,footer a')){const r=e.getBoundingClientRect(),s=getComputedStyle(e);if(!r.width||!r.height||s.visibility==='hidden'||s.display==='none')continue;if(r.left < -2 || r.right > w+2){let clipped=false;for(let p=e.parentElement;p&&p!==d.body;p=p.parentElement){if(['auto','scroll','hidden','clip'].includes(getComputedStyle(p).overflowX)){clipped=true;break}}if(!clipped)out.push({tag:e.tagName,cls:e.className,text:e.textContent.trim().slice(0,65),left:Math.round(r.left),right:Math.round(r.right)});}}return{overflow:d.documentElement.scrollWidth-w,out};}
+preview.onclick=()=>show(route.value,Number(width.value),theme.value);
+run.onclick=async()=>{
+ results.length=0;run.disabled=true;
+ for(const [w,h] of [[320,740],[390,844],[768,1024],[1024,768],[1440,900],[844,390]]) for(const t of ['light','dark']) for(const p of paths){
+  status.textContent=`${results.length+1}/${paths.length*12}: ${w}×${h} ${t} ${p}`;frame.style.height=h+'px';
+  await show(p,w,t); const r=inspect();results.push({path:p,width:w,height:h,theme:t,...r});
+  report.textContent=JSON.stringify(results.filter(r=>r.overflow>2||r.out.length).map(r=>({path:r.path,width:r.width,theme:r.theme,overflow:r.overflow,out:r.out})),null,2);
+ }
+ const failures=results.filter(r=>r.overflow>2||r.out.length);
+ status.textContent=`Done: ${results.length} cases; ${failures.length} failures`;
+ await fetch('/__responsive_qa__/results',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({createdAt:new Date().toISOString(),reducedMotion:matchMedia('(prefers-reduced-motion:reduce)').matches,results,failures})});
+ run.disabled=false;
+};
+</script>

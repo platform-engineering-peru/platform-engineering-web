@@ -30,3 +30,9 @@
 .ukuku-progress{width:min(360px,calc(100% - 32px));box-sizing:border-box;gap:8px;padding:6px 10px}
 .ukuku-progress button{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;font-size:20px;line-height:1;border-radius:50%}
 .ukuku-progress button:disabled{opacity:.3;cursor:default}
+
+/* Match the opening's 6vw gutter: chapter gutters use 7vw. Expanding the
+   opening fade by 7vw created horizontal scrolling on narrow screens. */
+@media (max-width:700px) {
+ .ukuku-opening-copy::before { inset-inline:-6vw; }
+}
