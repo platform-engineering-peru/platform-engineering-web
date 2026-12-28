@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { impactTarget, advanceDrop, selectTools } from './fabric-interaction';
-import { FABRIC_PERIOD, fabricPoint, coinPose } from './fabric-motion';
+import { fabricPoint, coinPose } from './fabric-motion';
 import { fabricFrame } from './fabric-frame';
 
 /** Project the approved raster's top face onto a decal without redrawing its contours. */
@@ -64,17 +64,15 @@ export async function mountFabricScene(root: HTMLElement) {
   key.position.set(-3,7,4);key.castShadow=true;
   key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.bias=-.001;key.shadow.normalBias=.025;key.shadow.radius=3;scene.add(key);
   const rim=new THREE.DirectionalLight(0xffffff,.7);rim.position.set(4,2,1);scene.add(rim);
-  let clothTexture:THREE.Texture,master:THREE.Texture;
+  let master:THREE.Texture;
   try {
     const loader=new THREE.TextureLoader();
-    [clothTexture,master]=await Promise.all([loader.loadAsync(root.dataset.cloth!),loader.loadAsync(root.dataset.face!)]);
+    master=await loader.loadAsync(root.dataset.face!);
   } catch {resources.forEach(r=>r.dispose());renderer.dispose();return;}
-  clothTexture.colorSpace=THREE.SRGBColorSpace;
-  clothTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  resources.push(clothTexture,master);
+  resources.push(master);
   if(!(master.image instanceof HTMLImageElement)){resources.forEach(r=>r.dispose());renderer.dispose();return;}
   const logo=approvedFace(master.image);logo.colorSpace=THREE.SRGBColorSpace;
-  logo.anisotropy=clothTexture.anisotropy;resources.push(logo);
+  logo.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());resources.push(logo);
 
   // Real geometry and normals give broad satin-matte folds their depth.
   // The shared profile prevents adjacent layers intersecting during impact.
@@ -168,7 +166,9 @@ export async function mountFabricScene(root: HTMLElement) {
   scene.add(badge);
   resources.push(discGeometry,ceramic,faceGeometry,faceMaterial,rimGeometry,rimMaterial);
 
-  let frame=0,last=0,time=0,visible=false,paused=false,disposed=false;
+  // The transparent poster is rendered from this same pose at 1400 × 1512.
+  const initialTime=1.15;
+  let frame=0,last=0,time=initialTime,visible=false,paused=false,disposed=false;
   let dropTarget:number|null=null, previousTools:string[]=[];
   type Particle={element:HTMLElement;age:number;side:number;level:number;speed:number;rise:number;offset:number;logo:boolean};
   const dust:Particle[]=[];
@@ -219,6 +219,10 @@ export async function mountFabricScene(root: HTMLElement) {
     hit.style.width=hit.style.height=`${diameter}px`;
     paintDust();
     renderer.render(scene,camera);
+    if (!root.classList.contains("is-rendered") && !renderer.getContext().isContextLost()) {
+      root.classList.add("is-rendered");
+      hit.hidden=false;
+    }
   };
   const running=()=>visible&&!paused&&!reduced.matches&&!document.hidden&&!disposed;
   const tick=(now:number)=>{
@@ -236,7 +240,7 @@ export async function mountFabricScene(root: HTMLElement) {
     cancelAnimationFrame(frame);frame=0;last=0;
     button.hidden=reduced.matches;button.setAttribute('aria-pressed',String(paused));
     label.textContent=(paused?button.dataset.resumeLabel:button.dataset.pauseLabel)!;icon.textContent=paused?'▷':'Ⅱ';
-    if(reduced.matches){dropTarget=null;hit.setAttribute('aria-busy','false');time=FABRIC_PERIOD/2;clearDust();paint();}
+    if(reduced.matches){dropTarget=null;hit.setAttribute('aria-busy','false');time=initialTime;clearDust();paint();}
     if(running())frame=requestAnimationFrame(tick);
   };
   const resize=()=>{
@@ -258,5 +262,5 @@ export async function mountFabricScene(root: HTMLElement) {
   button.addEventListener('click',()=>{paused=!paused;update();},{signal});
   reduced.addEventListener('change',update,{signal});document.addEventListener('visibilitychange',update,{signal});
   document.addEventListener('astro:before-swap',cleanup,{once:true,signal});
-  stage.append(renderer.domElement);resize();root.classList.add('is-rendered');hit.hidden=false;size.observe(stage);observer.observe(root);update();
+  stage.append(renderer.domElement);resize();size.observe(stage);observer.observe(root);update();
 }

@@ -25,8 +25,13 @@ test('rendered pages use optimized previews while preserving original downloads'
  const mascot=await readFile('dist/es-pe/mascot/index.html','utf8');
  const branding=await readFile('dist/es-pe/branding/index.html','utf8');
  assert.ok(home.includes('ukuku-peek-atlas.webp'));
- assert.ok(home.includes('ukuku-fabric-platforms.webp'));
- assert.ok(home.includes('velvet-sheet.webp'));
+ for(const lang of ['es-pe','en']) {
+  const page=await readFile('dist/'+lang+'/index.html','utf8');
+  assert.ok(page.includes('ukuku-first-frame.webp'));
+  assert.ok(!page.includes('ukuku-fabric-platforms.webp'));
+  assert.ok(!page.includes('velvet-sheet.webp'));
+  assert.ok(!page.includes('fabric-scene__emblem'));
+ }
  assert.ok(!home.includes('isotipo-ukuku-monolinea-violeta.svg'));
  assert.ok(!home.includes('data-scan-reveal'));
  assert.ok(home.includes('Pausar animación'));
